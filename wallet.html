@@ -537,24 +537,31 @@ if (savedUser && savedUser.uid) {
 
     <div class="container">
         <div class="card balance-card">
+            <div style="display: flex; justify-content: center; margin-bottom: 20px;">
+    <div style="position: relative; width: 75px; height: 75px; display: flex; align-items: center; justify-content: center;">
+        
+        <!-- الحلقة الملونة المتحركة (اللمعان) -->
+        <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border-radius: 50%; background: conic-gradient(from 0deg, #FF0000, #FF7F00, #FFFF00, #00FF00, #0000FF, #4B0082, #8F00FF, #FF0000); animation: spinGlow 3s linear infinite; filter: blur(2px);"></div>
+        
+        <!-- الدائرة السوداء الداخلية التي تحمل الصورة -->
+        <div style="position: absolute; top: 4px; left: 4px; width: calc(100% - 8px); height: calc(100% - 8px); border-radius: 50%; background: #1a1a1a; overflow: hidden; z-index: 2; border: 2px solid #000;">
+            <!-- ضع رابط صورتك هنا -->
+            <img src="رابط_الصورة_هنا" alt="Reward" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">
+        </div>
+        
+    </div>
+</div>
+
+<!-- كود الحركة (CSS) -->
+<style>
+    @keyframes spinGlow {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+    }
+</style>
             <h3>Available Balance</h3>
             <div id="userBalanceDisplay" class="amount">$0.00</div>
             <p class="profit">Total Profit: <span id="userProfitDisplay">$0.00</span></p>
-
-            <div style="position: absolute; bottom: 15px; right: 15px; display: flex; align-items: center; justify-content: center; width: 45px; height: 45px; border-radius: 50%; background: rgba(245, 197, 24, 0.15); border: 1.5px solid #F5C518; box-shadow: 0 0 15px rgba(245, 197, 24, 0.4);">
-    <svg width="24" height="24" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <!-- شكل التذكرة -->
-        <path d="M20 40 C20 35, 25 30, 30 30 L70 30 C75 30, 80 35, 80 40 L80 60 C80 65, 75 70, 70 70 L30 70 C25 70, 20 65, 20 60 Z" fill="#F5C518" opacity="0.8"/>
-        <path d="M20 40 C20 35, 25 30, 30 30 L70 30 C75 30, 80 35, 80 40 L80 60 C80 65, 75 70, 70 70 L30 70 C25 70, 20 65, 20 60 Z" stroke="#F5C518" stroke-width="2"/>
-        
-        <!-- النجمة في المنتصف -->
-        <path d="M50 35 L55 45 L65 48 L58 55 L60 65 L50 60 L40 65 L42 55 L35 48 L45 45 Z" fill="#000"/>
-        
-        <!-- دائرة الدولار -->
-        <circle cx="70" cy="70" r="18" fill="#1a1a1a" stroke="#F5C518" stroke-width="2"/>
-        <text x="70" y="78" font-family="Arial" font-size="20" font-weight="bold" fill="#F5C518" text-anchor="middle">$</text>
-    </svg>
-</div>
 
         <div class="action-btns">
             <button class="btn-deposit" onclick="openDepositModal()">⬇️ Deposit</button>

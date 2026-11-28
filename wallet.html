@@ -579,7 +579,41 @@ if (savedUser && savedUser.uid) {
         
         <div id="activeTradesContainer">
             <div class="card trade-card">
-                <div class="icon">📡</div>
+                <div style="position: relative; display: flex; justify-content: center; align-items: center; height: 120px; margin-bottom: 10px;">
+    <!-- الإشارات المتحركة -->
+    <div class="signal-waves">
+        <div class="wave wave1"></div>
+        <div class="wave wave2"></div>
+        <div class="wave wave3"></div>
+    </div>
+    <!-- الصحن -->
+    <div style="font-size: 70px; z-index: 10; transform: rotate(-15deg); text-shadow: 0 0 15px rgba(245, 197, 24, 0.5);">📡</div>
+</div>
+
+<!-- كود الحركة -->
+<style>
+    .signal-waves {
+        position: absolute;
+        top: 0; left: 0; width: 100%; height: 100%;
+        pointer-events: none;
+    }
+    .wave {
+        position: absolute;
+        border: 2px solid transparent;
+        border-top-color: #F5C518;
+        border-right-color: #F5C518;
+        border-radius: 50%;
+        opacity: 0;
+    }
+    .wave1 { width: 60px; height: 60px; top: 20%; right: 25%; animation: emitWave 2s infinite ease-out; }
+    .wave2 { width: 90px; height: 90px; top: 5%; right: 10%; animation: emitWave 2s infinite ease-out 0.5s; }
+    .wave3 { width: 120px; height: 120px; top: -10%; right: -5%; animation: emitWave 2s infinite ease-out 1s; }
+
+    @keyframes emitWave {
+        0% { transform: scale(0.3) rotate(-45deg); opacity: 0.8; }
+        100% { transform: scale(1.5) rotate(-45deg); opacity: 0; }
+    }
+</style>
                 <h3>No Active Trade</h3>
                 <p>When admin opens a trade for you, it will appear here.</p>
             </div>

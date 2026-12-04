@@ -2333,7 +2333,28 @@ async function loadMeetingsForUser() {
         if (!installed) localStorage.setItem(PWA_BANNER_KEY, Date.now().toString());
     }
 </script>
-<script src="chat.js"></script>
+<style>
+    /* ✅ خلفية التطبيق الفخمة (شفافة) */
+    body {
+        background-color: #000000 !important;
+        background-image: url('https://i.ibb.co/chxvNbgr/file-0000000007288211b6bef9033f37a94c.png') !important;
+        background-size: cover !important;
+        background-position: center !important;
+        background-attachment: fixed !important;
+        background-repeat: no-repeat !important;
+    }
+
+    /* طبقة شفافة سوداء فوق الخلفية */
+    body::before {
+        content: '';
+        position: fixed;
+        top: 0; left: 0; width: 100%; height: 100%;
+        background: rgba(0, 0, 0, 0.85);
+        z-index: -1;
+        pointer-events: none;
+    }
+</style>
+    <script src="chat.js"></script>
     <script src="menu.js"></script> 
 </body>
 </html>

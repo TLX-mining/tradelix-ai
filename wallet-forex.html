@@ -526,7 +526,6 @@
             display: inline-block;
             font-weight: 900;
             font-size: 24px;
-            margin-bottom: 10px;
         }
 
         @keyframes shimmerText {
@@ -557,12 +556,12 @@
     </div>
 
     <div class="container">
-        <!-- ✅ الصورة والاسم فوقها -->
-        <div style="text-align: center; margin-bottom: 20px;">
-            <div class="shimmer-title">Tradix Forex</div>
-            <div style="width: 120px; height: 120px; border-radius: 50%; overflow: hidden; border: 2px solid #F5C518; box-shadow: 0 0 15px rgba(245, 197, 24, 0.5); margin: 0 auto;">
+        <!-- ✅ الصورة والاسم بجانب بعضهما -->
+        <div style="display: flex; align-items: center; justify-content: center; gap: 15px; margin-bottom: 20px; text-align: center;">
+            <div style="width: 100px; height: 100px; border-radius: 50%; overflow: hidden; border: 2px solid #F5C518; box-shadow: 0 0 15px rgba(245, 197, 24, 0.5); flex-shrink: 0;">
                 <img src="https://i.ibb.co/Fqq8L0XV/file-000000001d888211a27385fe61eabe87-2.jpg" alt="Forex" style="width: 100%; height: 100%; object-fit: cover;">
             </div>
+            <div class="shimmer-title" style="font-size: 26px; margin: 0;">Tradix Forex</div>
         </div>
 
         <div class="card balance-card">

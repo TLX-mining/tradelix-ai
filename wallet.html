@@ -8,7 +8,6 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
     <script type="module">
-        // ✅ تم إضافة deleteDoc هنا للحذف التلقائي
         import { initializeApp } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js";
         import { getFirestore, doc, onSnapshot, collection, query, addDoc, serverTimestamp, where, getDocs, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
         import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js";
@@ -84,7 +83,6 @@
 
         let isAuthCheckDone = false;
 
-// ✅ قراءة البيانات من الذاكرة المحلية فقط (بدون Firebase)
 const savedUser = JSON.parse(localStorage.getItem('tradelix_user') || '{}');
 if (savedUser && savedUser.uid) {
     currentUserUID = savedUser.uid;
@@ -256,7 +254,6 @@ if (savedUser && savedUser.uid) {
             }
         }
 
-        // ✅ التعديل: فلترة وحذف الإشعارات القديمة تلقائياً
         function setupNotifications() {
             if (unsubNotif) unsubNotif();
             
@@ -272,14 +269,11 @@ if (savedUser && savedUser.uid) {
                     allNotifs.push({ id: doc.id, ...doc.data() });
                 });
 
-                // ترتيب الإشعارات من الأحدث للأقدم
                 allNotifs.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
 
-                // فصل آخر 10 إشعارات عن الباقي
                 const latest10 = allNotifs.slice(0, 10);
                 const toDelete = allNotifs.slice(10);
 
-                // تحديث الإشعارات المعروضة (آخر 10 فقط)
                 firebaseNotifs = latest10;
                 
                 let hasNew = false;
@@ -301,7 +295,6 @@ if (savedUser && savedUser.uid) {
                     }
                 }
 
-                // ✅ الحذف التلقائي: مسح الإشعارات التي تجاوزت الـ 10 من قاعدة البيانات
                 if (toDelete.length > 0) {
                     for (const notif of toDelete) {
                         try {
@@ -379,16 +372,13 @@ if (savedUser && savedUser.uid) {
     const amount = parseFloat(document.getElementById('depAmount').value);
     const hash = document.getElementById('depHash').value.trim();
     
-    // التحقق من المدخلات
     if (!amount || !hash) return alert('Please fill all fields (Amount and TX Hash)');
     
     if (!currentUserUID) return alert('Please login first');
 
-    // جلب الاسم من الحساب المسجل (يقبل العربية والإنجليزية والمسافات)
     const userName = currentUserData?.name || 'User';
 
     try {
-        // إرسال البيانات إلى Firebase
         await addDoc(collection(db, 'trade_deposits'), {
             userId: currentUserUID,
             userName: userName,
@@ -524,13 +514,125 @@ if (savedUser && savedUser.uid) {
         
         .wallet-address-box { background: #000; border: 1px dashed var(--gold); border-radius: 10px; padding: 15px; text-align: center; word-break: break-all; font-family: monospace; font-size: 13px; color: var(--gold); margin-bottom: 15px; }
         .copy-btn { width: 100%; padding: 12px; background: var(--gold); color: #000; border: none; border-radius: 8px; font-weight: 900; cursor: pointer; margin-bottom: 20px; }
+
+        /* ==================================================== */
+        /* ✅ تنسيقات أزرار المحافظ الجديدة مع اللمعان المتحرك */
+        /* ==================================================== */
+        .wallet-buttons-container {
+            display: flex;
+            flex-direction: row;
+            gap: 10px;
+            margin-bottom: 20px;
+            width: 100%;
+        }
+
+        .wallet-btn {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 10px;
+            border-radius: 14px;
+            text-decoration: none;
+            transition: all 0.2s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* زر الذهب */
+        .gold-btn {
+            background: rgba(20, 15, 0, 0.85);
+            border: 1.5px solid #F5C518;
+            box-shadow: 0 0 15px rgba(245, 197, 24, 0.15) inset, 0 0 10px rgba(245, 197, 24, 0.2);
+            color: #F5C518;
+        }
+
+        /* زر الفوركس */
+        .forex-btn {
+            background: rgba(0, 15, 25, 0.85);
+            border: 1.5px solid #00BFFF;
+            box-shadow: 0 0 15px rgba(0, 191, 255, 0.15) inset, 0 0 10px rgba(0, 191, 255, 0.2);
+            color: #00BFFF;
+        }
+
+        /* تأثير اللمعان المتحرك */
+        .wallet-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 50%;
+            height: 100%;
+            background: linear-gradient(to right, rgba(255,255,255,0) 0%, rgba(255,255,255,0.4) 50%, rgba(255,255,255,0) 100%);
+            transform: skewX(-25deg);
+            animation: shimmerBtn 3s infinite;
+        }
+
+        @keyframes shimmerBtn {
+            0% { left: -100%; }
+            50% { left: 200%; }
+            100% { left: 200%; }
+        }
+
+        /* العناصر الداخلية للزر */
+        .wallet-btn .icon-wrapper {
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            filter: drop-shadow(0 0 5px currentColor);
+            z-index: 1;
+        }
+
+        .wallet-btn .divider {
+            width: 1px;
+            height: 25px;
+            background: currentColor;
+            opacity: 0.4;
+            margin: 0 8px;
+            z-index: 1;
+        }
+
+        .wallet-btn .text-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            flex-grow: 1;
+            z-index: 1;
+        }
+
+        .wallet-btn .title {
+            font-size: 14px;
+            font-weight: 900;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            line-height: 1.1;
+        }
+
+        .wallet-btn .subtitle {
+            font-size: 11px;
+            font-weight: 700;
+            opacity: 0.8;
+        }
+
+        .wallet-btn .arrow {
+            font-size: 14px;
+            opacity: 0.8;
+            margin-left: 2px;
+            z-index: 1;
+        }
+        
+        /* حركة الصورة الدائرية (تم الاحتفاظ بها من كودك الأصلي) */
+        @keyframes spinGlow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
     </style>
 </head>
 <body>
 
     <div class="header">
         <div class="header-left">
-            <!-- ✅ تم التعديل هنا: زر الرجوع يعود للصفحة السابقة بدون إعادة تحميل -->
             <a href="javascript:void(0)" onclick="history.back()" class="back-btn">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
             </a>
@@ -564,16 +666,40 @@ if (savedUser && savedUser.uid) {
     </div>
 </div>
 
-<!-- كود الحركة (CSS) -->
-<style>
-    @keyframes spinGlow {
-        from { transform: rotate(0deg); }
-        to { transform: rotate(360deg); }
-    }
-</style>
             <h3>Available Balance</h3>
             <div id="userBalanceDisplay" class="amount">$0.00</div>
             <p class="profit" style="margin-bottom: 20px;">Total Profit: <span id="userProfitDisplay">$0.00</span></p>
+
+        <!-- ✅ أزرار المحافظ الجديدة (واحد أمام واحد) -->
+        <div class="wallet-buttons-container">
+            
+            <!-- زر الذهب (Gold) -->
+            <a href="wallet-gold.html" class="wallet-btn gold-btn">
+                <div class="icon-wrapper">
+                    <i class="fa-solid fa-crown"></i>
+                </div>
+                <div class="divider"></div>
+                <div class="text-wrapper">
+                    <span class="title">Gold</span>
+                    <span class="subtitle">Wallet</span>
+                </div>
+                <i class="fa-solid fa-chevron-right arrow"></i>
+            </a>
+
+            <!-- زر الفوركس (Forex) -->
+            <a href="wallet-forex.html" class="wallet-btn forex-btn">
+                <div class="icon-wrapper">
+                    <i class="fa-solid fa-money-bill-transfer"></i>
+                </div>
+                <div class="divider"></div>
+                <div class="text-wrapper">
+                    <span class="title">Forex</span>
+                    <span class="subtitle">Wallet</span>
+                </div>
+                <i class="fa-solid fa-chevron-right arrow"></i>
+            </a>
+
+        </div>
 
         <div class="action-btns">
             <button class="btn-deposit" onclick="openDepositModal()">⬇️ Deposit</button>
@@ -655,7 +781,6 @@ if (savedUser && savedUser.uid) {
 
     <!-- Bottom Nav -->
     <div class="bottom-nav">
-        <!-- ✅ تم التعديل هنا: زر Home يعود للصفحة السابقة -->
         <a href="javascript:void(0)" onclick="history.back()" class="nav-item">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
             <span>Home</span>
@@ -747,5 +872,3 @@ if (savedUser && savedUser.uid) {
 </style>
 </body>
 </html>
-
-

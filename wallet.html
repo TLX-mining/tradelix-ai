@@ -595,22 +595,117 @@
                 🚀 Request New Trade
             </button>
 
-            <!-- ✅ أزرار الذهب والفوركس (بتأثير اللمعان) -->
-            <div style="display: flex; gap: 12px; margin-bottom: 20px;">
-                
-                <!-- زر الذهب -->
-                <a href="wallet-gold.html" class="shimmer-btn-gold" style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 18px 10px; background: linear-gradient(135deg, #1A1500, #2A2000); border: 1.5px solid #F5C518; border-radius: 16px; text-decoration: none; position: relative; overflow: hidden; transition: transform 0.2s;">
-                    <i class="fa-solid fa-crown" style="color: #F5C518; font-size: 28px; margin-bottom: 8px; filter: drop-shadow(0 0 8px rgba(245, 197, 24, 0.5));"></i>
-                    <span style="color: #F5C518; font-weight: 900; font-size: 15px; font-family: 'Tajawal', sans-serif;">Gold Wallet</span>
-                </a>
-                
-                <!-- زر الفوركس -->
-                <a href="wallet-forex.html" class="shimmer-btn-forex" style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 18px 10px; background: linear-gradient(135deg, #001A2A, #002A3A); border: 1.5px solid #3b82f6; border-radius: 16px; text-decoration: none; position: relative; overflow: hidden; transition: transform 0.2s;">
-                    <i class="fa-solid fa-money-bill-transfer" style="color: #3b82f6; font-size: 28px; margin-bottom: 8px; filter: drop-shadow(0 0 8px rgba(59, 130, 246, 0.5));"></i>
-                    <span style="color: #3b82f6; font-weight: 900; font-size: 15px; font-family: 'Tajawal', sans-serif;">Forex Wallet</span>
-                </a>
+            <!-- ✅ أزرار الذهب والفوركس (تصميم نيون احترافي) -->
+<style>
+    .premium-nav-container {
+        display: flex;
+        gap: 12px;
+        margin-bottom: 25px;
+        padding: 0 5px;
+    }
 
-            </div>
+    .premium-nav-btn {
+        flex: 1;
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 15px;
+        border-radius: 16px;
+        text-decoration: none;
+        overflow: hidden;
+        transition: all 0.3s ease;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+        border: 1.5px solid;
+    }
+
+    /* زر الذهب */
+    .nav-btn-gold {
+        background: linear-gradient(135deg, rgba(30, 20, 0, 0.9), rgba(10, 5, 0, 0.9));
+        border-color: #F5C518;
+        box-shadow: 0 0 15px rgba(245, 197, 24, 0.3), inset 0 0 10px rgba(245, 197, 24, 0.1);
+    }
+
+    /* زر الفوركس */
+    .nav-btn-forex {
+        background: linear-gradient(135deg, rgba(0, 15, 30, 0.9), rgba(0, 5, 10, 0.9));
+        border-color: #00A3FF;
+        box-shadow: 0 0 15px rgba(0, 163, 255, 0.3), inset 0 0 10px rgba(0, 163, 255, 0.1);
+    }
+
+    /* الأيقونة */
+    .nav-icon {
+        font-size: 24px;
+        margin-right: 8px;
+    }
+    .nav-btn-gold .nav-icon { color: #F5C518; filter: drop-shadow(0 0 8px rgba(245, 197, 24, 0.8)); }
+    .nav-btn-forex .nav-icon { color: #00A3FF; filter: drop-shadow(0 0 8px rgba(0, 163, 255, 0.8)); }
+
+    /* الخط الفاصل */
+    .nav-divider {
+        width: 1px;
+        height: 25px;
+        margin: 0 8px;
+        opacity: 0.5;
+    }
+    .nav-btn-gold .nav-divider { background: #F5C518; }
+    .nav-btn-forex .nav-divider { background: #00A3FF; }
+
+    /* النص */
+    .nav-text {
+        font-weight: 900;
+        font-size: 15px;
+        flex: 1;
+        font-family: 'Tajawal', sans-serif;
+    }
+    .nav-btn-gold .nav-text { color: #F5C518; text-shadow: 0 0 5px rgba(245, 197, 24, 0.5); }
+    .nav-btn-forex .nav-text { color: #00A3FF; text-shadow: 0 0 5px rgba(0, 163, 255, 0.5); }
+
+    /* السهم */
+    .nav-arrow {
+        font-size: 18px;
+    }
+    .nav-btn-gold .nav-arrow { color: #F5C518; }
+    .nav-btn-forex .nav-arrow { color: #00A3FF; }
+
+    /* تأثير اللمعان */
+    .premium-nav-btn::before {
+        content: '';
+        position: absolute;
+        top: 0; left: -100%; width: 50%; height: 100%;
+        background: linear-gradient(to right, transparent, rgba(255,255,255,0.2), transparent);
+        transform: skewX(-25deg);
+        animation: shimmerNav 3s infinite;
+    }
+    .nav-btn-forex::before { animation-delay: 1.5s; }
+
+    @keyframes shimmerNav {
+        0% { left: -100%; }
+        50%, 100% { left: 200%; }
+    }
+</style>
+
+<div class="premium-nav-container">
+    <!-- زر الذهب -->
+    <a href="wallet-gold.html" class="premium-nav-btn nav-btn-gold">
+        <div style="display: flex; align-items: center;">
+            <i class="fa-solid fa-crown nav-icon"></i>
+            <div class="nav-divider"></div>
+            <span class="nav-text">Gold Wallet</span>
+        </div>
+        <i class="fa-solid fa-chevron-right nav-arrow"></i>
+    </a>
+    
+    <!-- زر الفوركس -->
+    <a href="wallet-forex.html" class="premium-nav-btn nav-btn-forex">
+        <div style="display: flex; align-items: center;">
+            <i class="fa-solid fa-money-bill-transfer nav-icon"></i>
+            <div class="nav-divider"></div>
+            <span class="nav-text">Forex Wallet</span>
+        </div>
+        <i class="fa-solid fa-chevron-right nav-arrow"></i>
+    </a>
+</div>
 
             <div style="display: flex; align-items: center; gap: 8px; font-size: 18px; font-weight: 900; color: var(--gold); margin-bottom: 10px;">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17L9 11L13 15L21 7"/><path d="M21 3V7H17"/><circle cx="9" cy="11" r="1.5" fill="currentColor"/><circle cx="13" cy="15" r="1.5" fill="currentColor"/></svg>

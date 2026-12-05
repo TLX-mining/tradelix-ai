@@ -115,7 +115,7 @@
                     }
 
                     if (tradesList.length === 0) {
-                        // ✅ إرجاع بطاقة "No Active Trade" مع الصحن والموجات
+                        // ✅ هنا تم استبدال الرمز التعبيري بصورة الصحن الحقيقية
                         tradesContainer.innerHTML = `
                             <div class="card trade-card">
                                 <div style="position: relative; display: flex; justify-content: center; align-items: center; height: 160px; margin-bottom: 15px;">
@@ -124,9 +124,7 @@
                                         <div class="radar-ring ring2"></div>
                                         <div class="radar-ring ring3"></div>
                                     </div>
-                                    <div style="font-size: 80px; position: relative; z-index: 10; transform: rotate(-15deg); filter: drop-shadow(0 0 15px rgba(245, 197, 24, 0.6));">
-                                        📡
-                                    </div>
+                                    <img src="https://cdn-icons-png.flaticon.com/512/3063/3063616.png" alt="Satellite Dish" style="width: 100px; position: relative; z-index: 10; filter: drop-shadow(0 0 15px rgba(245, 197, 24, 0.8));">
                                 </div>
                                 <h3>No Active Trade</h3>
                                 <p>When admin opens a trade for you, it will appear here.</p>

@@ -115,7 +115,7 @@
                     }
 
                     if (tradesList.length === 0) {
-                        // ✅ تعديل الصورة لإخفاء المربع الأسود
+                        // ✅ استخدام صورة شفافة 100% بدون مربع أسود
                         tradesContainer.innerHTML = `
                             <div class="card trade-card">
                                 <div class="custom-live-radar" style="position: relative; display: flex; justify-content: center; align-items: flex-end; height: 180px; margin-bottom: 15px; overflow: hidden; width: 100%;">
@@ -127,8 +127,8 @@
                                         <div class="wave" style="position: absolute; border: 2px solid #F5C518; border-radius: 50%; opacity: 0; animation: emitWave 3s infinite ease-out; animation-delay: 2s;"></div>
                                     </div>
 
-                                    <!-- صورة الصحن مع mix-blend-mode لإخفاء اللون الأسود -->
-                                    <img src="https://i.ibb.co/0RCXPjTZ/file-000000001fc082118a2c507db9b5c732.png" alt="Satellite Dish" style="width: 120px; position: relative; z-index: 10; margin-bottom: 10px; mix-blend-mode: screen; filter: drop-shadow(0 0 15px rgba(245, 197, 24, 0.8));">
+                                    <!-- صورة الصحن الشفافة -->
+                                    <img src="https://i.ibb.co/6PZk3sS/file-000000001fc082118a2c507db9b5c732-removebg-preview.png" alt="Satellite Dish" style="width: 130px; position: relative; z-index: 10; margin-bottom: 10px; filter: drop-shadow(0 0 15px rgba(245, 197, 24, 0.8));">
                                 </div>
                                 <h3>No Active Trade</h3>
                                 <p>When admin opens a trade for you, it will appear here.</p>

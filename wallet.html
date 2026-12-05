@@ -376,25 +376,37 @@ if (savedUser && savedUser.uid) {
         }
 
         window.submitDepositRequest = async function() {
-            const amount = parseFloat(document.getElementById('depAmount').value);
-            const hash = document.getElementById('depHash').value.trim();
-            if (!amount || !hash) return alert('Please fill all fields');
-            if (!currentUserUID) return alert('Login first');
+    const amount = parseFloat(document.getElementById('depAmount').value);
+    const hash = document.getElementById('depHash').value.trim();
+    
+    // التحقق من المدخلات
+    if (!amount || !hash) return alert('Please fill all fields (Amount and TX Hash)');
+    
+    if (!currentUserUID) return alert('Please login first');
 
-            try {
-                await addDoc(collection(db, 'trade_deposits'), {
-                    userId: currentUserUID,
-                    userName: currentUserData?.name || 'User',
-                    userEmail: currentUserData?.email || '',
-                    amount: amount,
-                    txHash: hash,
-                    status: 'pending',
-                    createdAt: serverTimestamp()
-                });
-                alert('✅ Deposit request sent!');
-                closeDepositModal();
-            } catch(e) { console.error(e); alert('❌ Error sending request'); }
-        };
+    // جلب الاسم من الحساب المسجل (يقبل العربية والإنجليزية والمسافات)
+    const userName = currentUserData?.name || 'User';
+
+    try {
+        // إرسال البيانات إلى Firebase
+        await addDoc(collection(db, 'trade_deposits'), {
+            userId: currentUserUID,
+            userName: userName,
+            userEmail: currentUserData?.email || '',
+            amount: amount,
+            txHash: hash,
+            status: 'pending',
+            createdAt: serverTimestamp()
+        });
+        
+        alert('✅ Deposit request sent successfully!');
+        closeDepositModal();
+        
+    } catch(e) { 
+        console.error("Firebase Error:", e); 
+        alert('❌ Error sending request: ' + e.message); 
+    }
+};
 
         window.submitWithdrawRequest = async function() {
             const amount = parseFloat(document.getElementById('wdAmount').value);

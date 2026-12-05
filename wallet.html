@@ -8,7 +8,6 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
     <script type="module">
-        // ✅ تم إضافة deleteDoc هنا للحذف التلقائي
         import { initializeApp } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js";
         import { getFirestore, doc, onSnapshot, collection, query, addDoc, serverTimestamp, where, getDocs, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
         import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js";
@@ -84,7 +83,6 @@
 
         let isAuthCheckDone = false;
 
-        // ✅ قراءة البيانات من الذاكرة المحلية فقط (بدون Firebase)
         const savedUser = JSON.parse(localStorage.getItem('tradelix_user') || '{}');
         if (savedUser && savedUser.uid) {
             currentUserUID = savedUser.uid;
@@ -119,7 +117,16 @@
                     if (tradesList.length === 0) {
                         tradesContainer.innerHTML = `
                             <div class="card trade-card">
-                                <div class="icon">📡</div>
+                                <div style="position: relative; display: flex; justify-content: center; align-items: center; height: 160px; margin-bottom: 15px;">
+                                    <div class="radar-waves">
+                                        <div class="radar-ring ring1"></div>
+                                        <div class="radar-ring ring2"></div>
+                                        <div class="radar-ring ring3"></div>
+                                    </div>
+                                    <div style="font-size: 80px; position: relative; z-index: 10; transform: rotate(-15deg); filter: drop-shadow(0 0 15px rgba(245, 197, 24, 0.6));">
+                                        📡
+                                    </div>
+                                </div>
                                 <h3>No Active Trade</h3>
                                 <p>When admin opens a trade for you, it will appear here.</p>
                             </div>
@@ -256,7 +263,6 @@
             }
         }
 
-        // ✅ التعديل: فلترة وحذف الإشعارات القديمة تلقائياً
         function setupNotifications() {
             if (unsubNotif) unsubNotif();
             
@@ -272,14 +278,11 @@
                     allNotifs.push({ id: doc.id, ...doc.data() });
                 });
 
-                // ترتيب الإشعارات من الأحدث للأقدم
                 allNotifs.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
 
-                // فصل آخر 10 إشعارات عن الباقي
                 const latest10 = allNotifs.slice(0, 10);
                 const toDelete = allNotifs.slice(10);
 
-                // تحديث الإشعارات المعروضة (آخر 10 فقط)
                 firebaseNotifs = latest10;
                 
                 let hasNew = false;
@@ -301,7 +304,6 @@
                     }
                 }
 
-                // ✅ الحذف التلقائي: مسح الإشعارات التي تجاوزت الـ 10 من قاعدة البيانات
                 if (toDelete.length > 0) {
                     for (const notif of toDelete) {
                         try {
@@ -379,16 +381,13 @@
             const amount = parseFloat(document.getElementById('depAmount').value);
             const hash = document.getElementById('depHash').value.trim();
             
-            // التحقق من المدخلات
             if (!amount || !hash) return alert('Please fill all fields (Amount and TX Hash)');
             
             if (!currentUserUID) return alert('Please login first');
 
-            // جلب الاسم من الحساب المسجل (يقبل العربية والإنجليزية والمسافات)
             const userName = currentUserData?.name || 'User';
 
             try {
-                // إرسال البيانات إلى Firebase
                 await addDoc(collection(db, 'trade_deposits'), {
                     userId: currentUserUID,
                     userName: userName,
@@ -525,26 +524,56 @@
         .wallet-address-box { background: #000; border: 1px dashed var(--gold); border-radius: 10px; padding: 15px; text-align: center; word-break: break-all; font-family: monospace; font-size: 13px; color: var(--gold); margin-bottom: 15px; }
         .copy-btn { width: 100%; padding: 12px; background: var(--gold); color: #000; border: none; border-radius: 8px; font-weight: 900; cursor: pointer; margin-bottom: 20px; }
 
-        /* ✨ تأثير اللمعان المتحرك لأزرار الذهب والفوركس */
-        .shimmer-btn-gold::before, .shimmer-btn-forex::before {
-            content: '';
+        /* ✨ تأثير اللمعان المتحرك */
+        .shimmer-title {
+            background: linear-gradient(90deg, #FFFFFF, #AAAAAA, #FFFFFF, #AAAAAA, #FFFFFF);
+            background-size: 300% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent !important;
+            animation: shimmerText 3s linear infinite;
+            display: inline-block;
+            font-weight: 900;
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+
+        @keyframes shimmerText {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* ✅ كود الأمواج (الرادار) */
+        .radar-waves {
             position: absolute;
-            top: 0;
-            left: -100%;
-            width: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 100%;
             height: 100%;
-            background: linear-gradient(to right, rgba(255,255,255,0) 0%, rgba(255,255,255,0.4) 50%, rgba(255,255,255,0) 100%);
-            transform: skewX(-25deg);
-            animation: shimmerBtn 3s infinite;
+            pointer-events: none;
+            display: flex;
+            justify-content: center;
+            align-items: center;
         }
 
-        @keyframes shimmerBtn {
-            0% { left: -100%; }
-            50%, 100% { left: 100%; }
+        .radar-ring {
+            position: absolute;
+            border: 2px solid #F5C518;
+            border-radius: 50%;
+            opacity: 0;
+            box-shadow: 0 0 10px rgba(245, 197, 24, 0.5) inset, 0 0 10px rgba(245, 197, 24, 0.5);
+            animation: radarPulse 3s cubic-bezier(0.1, 0.8, 0.3, 1) infinite;
         }
 
-        .shimmer-btn-gold:active, .shimmer-btn-forex:active {
-            transform: scale(0.95);
+        .ring1 { width: 80px; height: 80px; animation-delay: 0s; }
+        .ring2 { width: 80px; height: 80px; animation-delay: 1s; }
+        .ring3 { width: 80px; height: 80px; animation-delay: 2s; }
+
+        @keyframes radarPulse {
+            0% { transform: scale(0.5); opacity: 0.8; border-width: 4px; }
+            100% { transform: scale(2.5); opacity: 0; border-width: 1px; }
         }
     </style>
 </head>
@@ -552,7 +581,6 @@
 
     <div class="header">
         <div class="header-left">
-            <!-- ✅ تم التعديل هنا: زر الرجوع يعود للصفحة السابقة بدون إعادة تحميل -->
             <a href="javascript:void(0)" onclick="history.back()" class="back-btn">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
             </a>
@@ -573,9 +601,7 @@
         <div class="card balance-card">
             <div style="display: flex; justify-content: center; margin-bottom: 20px;">
                 <div style="position: relative; width: 75px; height: 75px; display: flex; align-items: center; justify-content: center;">
-                    <!-- الحلقة الملونة المتحركة (اللمعان) -->
                     <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border-radius: 50%; background: conic-gradient(from 0deg, #FF0000, #FF7F00, #FFFF00, #00FF00, #0000FF, #4B0082, #8F00FF, #FF0000); animation: spinGlow 3s linear infinite; filter: blur(2px);"></div>
-                    <!-- الدائرة السوداء الداخلية التي تحمل الصورة -->
                     <div style="position: absolute; top: 4px; left: 4px; width: calc(100% - 8px); height: calc(100% - 8px); border-radius: 50%; background: #1a1a1a; overflow: hidden; z-index: 2; border: 2px solid #000;">
                         <img src="https://i.ibb.co/gGk7zt4/Screenshot-20261128-191423-2.jpg" alt="Reward" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">
                     </div>
@@ -595,140 +621,13 @@
                 🚀 Request New Trade
             </button>
 
-            <!-- ✅ أزرار الذهب والفوركس (تصميم نيون احترافي) -->
-<style>
-    .premium-nav-container {
-        display: flex;
-        gap: 12px;
-        margin-bottom: 25px;
-        padding: 0 5px;
-    }
-
-    .premium-nav-btn {
-        flex: 1;
-        position: relative;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding: 12px 15px;
-        border-radius: 16px;
-        text-decoration: none;
-        overflow: hidden;
-        transition: all 0.3s ease;
-        box-shadow: 0 5px 15px rgba(0,0,0,0.5);
-        border: 1.5px solid;
-    }
-
-    /* زر الذهب */
-    .nav-btn-gold {
-        background: linear-gradient(135deg, rgba(30, 20, 0, 0.9), rgba(10, 5, 0, 0.9));
-        border-color: #F5C518;
-        box-shadow: 0 0 15px rgba(245, 197, 24, 0.3), inset 0 0 10px rgba(245, 197, 24, 0.1);
-    }
-
-    /* زر الفوركس */
-    .nav-btn-forex {
-        background: linear-gradient(135deg, rgba(0, 15, 30, 0.9), rgba(0, 5, 10, 0.9));
-        border-color: #00A3FF;
-        box-shadow: 0 0 15px rgba(0, 163, 255, 0.3), inset 0 0 10px rgba(0, 163, 255, 0.1);
-    }
-
-    /* الأيقونة */
-    .nav-icon {
-        font-size: 24px;
-        margin-right: 8px;
-    }
-    .nav-btn-gold .nav-icon { color: #F5C518; filter: drop-shadow(0 0 8px rgba(245, 197, 24, 0.8)); }
-    .nav-btn-forex .nav-icon { color: #00A3FF; filter: drop-shadow(0 0 8px rgba(0, 163, 255, 0.8)); }
-
-    /* الخط الفاصل */
-    .nav-divider {
-        width: 1px;
-        height: 25px;
-        margin: 0 8px;
-        opacity: 0.5;
-    }
-    .nav-btn-gold .nav-divider { background: #F5C518; }
-    .nav-btn-forex .nav-divider { background: #00A3FF; }
-
-    /* النص */
-    .nav-text {
-        font-weight: 900;
-        font-size: 15px;
-        flex: 1;
-        font-family: 'Tajawal', sans-serif;
-    }
-    .nav-btn-gold .nav-text { color: #F5C518; text-shadow: 0 0 5px rgba(245, 197, 24, 0.5); }
-    .nav-btn-forex .nav-text { color: #00A3FF; text-shadow: 0 0 5px rgba(0, 163, 255, 0.5); }
-
-    /* السهم */
-    .nav-arrow {
-        font-size: 18px;
-    }
-    .nav-btn-gold .nav-arrow { color: #F5C518; }
-    .nav-btn-forex .nav-arrow { color: #00A3FF; }
-
-    /* تأثير اللمعان */
-    .premium-nav-btn::before {
-        content: '';
-        position: absolute;
-        top: 0; left: -100%; width: 50%; height: 100%;
-        background: linear-gradient(to right, transparent, rgba(255,255,255,0.2), transparent);
-        transform: skewX(-25deg);
-        animation: shimmerNav 3s infinite;
-    }
-    .nav-btn-forex::before { animation-delay: 1.5s; }
-
-    @keyframes shimmerNav {
-        0% { left: -100%; }
-        50%, 100% { left: 200%; }
-    }
-</style>
-
-<div class="premium-nav-container">
-    <!-- زر الذهب -->
-    <a href="wallet-gold.html" class="premium-nav-btn nav-btn-gold">
-        <div style="display: flex; align-items: center;">
-            <i class="fa-solid fa-crown nav-icon"></i>
-            <div class="nav-divider"></div>
-            <span class="nav-text">Gold Wallet</span>
-        </div>
-        <i class="fa-solid fa-chevron-right nav-arrow"></i>
-    </a>
-    
-    <!-- زر الفوركس -->
-    <a href="wallet-forex.html" class="premium-nav-btn nav-btn-forex">
-        <div style="display: flex; align-items: center;">
-            <i class="fa-solid fa-money-bill-transfer nav-icon"></i>
-            <div class="nav-divider"></div>
-            <span class="nav-text">Forex Wallet</span>
-        </div>
-        <i class="fa-solid fa-chevron-right nav-arrow"></i>
-    </a>
-</div>
-
             <div style="display: flex; align-items: center; gap: 8px; font-size: 18px; font-weight: 900; color: var(--gold); margin-bottom: 10px;">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17L9 11L13 15L21 7"/><path d="M21 3V7H17"/><circle cx="9" cy="11" r="1.5" fill="currentColor"/><circle cx="13" cy="15" r="1.5" fill="currentColor"/></svg>
                 <span>Live Trade</span>
             </div>
             
             <div id="activeTradesContainer">
-                <div class="card trade-card">
-                    <div style="position: relative; display: flex; justify-content: center; align-items: center; height: 160px; margin-bottom: 15px;">
-                        <!-- موجات الرادار (الإشارات) -->
-                        <div class="radar-waves">
-                            <div class="radar-ring ring1"></div>
-                            <div class="radar-ring ring2"></div>
-                            <div class="radar-ring ring3"></div>
-                        </div>
-                        <!-- الصحن -->
-                        <div style="font-size: 80px; position: relative; z-index: 10; transform: rotate(-15deg); filter: drop-shadow(0 0 15px rgba(245, 197, 24, 0.6));">
-                            📡
-                        </div>
-                    </div>
-                    <h3>No Active Trade</h3>
-                    <p>When admin opens a trade for you, it will appear here.</p>
-                </div>
+                <!-- سيتم توليد محتوى الصفقات هنا عبر الجافاسكريبت (مع الأمواج) -->
             </div>
 
             <div style="display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 900; color: var(--gold); margin-bottom: 10px;">
@@ -741,9 +640,7 @@
             </div>
     </div>
 
-    <!-- Bottom Nav -->
     <div class="bottom-nav">
-        <!-- ✅ تم التعديل هنا: زر Home يعود للصفحة السابقة -->
         <a href="javascript:void(0)" onclick="history.back()" class="nav-item">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
             <span>Home</span>
@@ -758,7 +655,6 @@
         </a>
     </div>
 
-    <!-- نافذة الإشعارات -->
     <div id="walletNotifModal" class="modal-overlay">
         <div class="modal-box">
             <button onclick="closeNotifModal()" style="position: absolute; top: 15px; right: 15px; background: rgba(245,197,24,0.15); border: 1px solid rgba(245,197,24,0.5); border-radius: 50%; width: 35px; height: 35px; display: flex; align-items: center; justify-content: center; color: #F5C518; font-size: 16px; font-weight: bold; cursor: pointer; z-index: 10;">✕</button>
@@ -768,7 +664,6 @@
         </div>
     </div>
 
-    <!-- نافذة الإيداع -->
     <div id="depositModal" class="modal-overlay">
         <div class="modal-box">
             <h3>Deposit Funds</h3>
@@ -784,7 +679,6 @@
         </div>
     </div>
 
-    <!-- نافذة السحب -->
     <div id="withdrawModal" class="modal-overlay">
         <div class="modal-box">
             <h3>Withdraw Funds</h3>
@@ -795,7 +689,6 @@
         </div>
     </div>
 
-    <!-- ✅ نافذة طلب صفقة جديدة -->
     <div id="tradeRequestModal" class="modal-overlay">
         <div class="modal-box">
             <h3>🚀 Request New Trade</h3>

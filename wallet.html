@@ -83,13 +83,13 @@
 
         let isAuthCheckDone = false;
 
-const savedUser = JSON.parse(localStorage.getItem('tradelix_user') || '{}');
-if (savedUser && savedUser.uid) {
-    currentUserUID = savedUser.uid;
-    isAuthCheckDone = true;
-    loadWalletData();
-    setupNotifications();
-}
+        const savedUser = JSON.parse(localStorage.getItem('tradelix_user') || '{}');
+        if (savedUser && savedUser.uid) {
+            currentUserUID = savedUser.uid;
+            isAuthCheckDone = true;
+            loadWalletData();
+            setupNotifications();
+        }
 
 
         function loadWalletData() {
@@ -115,19 +115,15 @@ if (savedUser && savedUser.uid) {
                     }
 
                     if (tradesList.length === 0) {
-                        // ✅ إعادة البطاقة الافتراضية فوراً إذا لم توجد صفقات
+                        // ✅ البطاقة الافتراضية (الصحن والموجات)
                         tradesContainer.innerHTML = `
                             <div class="card trade-card">
                                 <div class="custom-live-radar" style="position: relative; display: flex; justify-content: center; align-items: center; height: 180px; margin-bottom: 15px; overflow: hidden; width: 100%;">
-                                    
-                                    <!-- الموجات الدائرية المتحركة -->
                                     <div class="radar-waves" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 120px; height: 120px; display: flex; justify-content: center; align-items: center; pointer-events: none; z-index: 1;">
                                         <div class="wave" style="position: absolute; border: 2px solid #F5C518; border-radius: 50%; opacity: 0; animation: emitWave 3s infinite ease-out; animation-delay: 0s;"></div>
                                         <div class="wave" style="position: absolute; border: 2px solid #F5C518; border-radius: 50%; opacity: 0; animation: emitWave 3s infinite ease-out; animation-delay: 1s;"></div>
                                         <div class="wave" style="position: absolute; border: 2px solid #F5C518; border-radius: 50%; opacity: 0; animation: emitWave 3s infinite ease-out; animation-delay: 2s;"></div>
                                     </div>
-
-                                    <!-- الصورة الدائرية مع الخلفية الذهبية -->
                                     <div style="position: relative; z-index: 10; width: 110px; height: 110px; border-radius: 50%; background: radial-gradient(circle, rgba(245,197,24,0.3) 0%, rgba(20,20,20,1) 70%); display: flex; justify-content: center; align-items: center; box-shadow: 0 0 20px rgba(245,197,24,0.6);">
                                         <img src="https://i.ibb.co/0RCXPjTZ/file-000000001fc082118a2c507db9b5c732.png" alt="Satellite Dish" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%; clip-path: circle(50% at 50% 50%); filter: drop-shadow(0 0 10px rgba(245, 197, 24, 0.8));">
                                     </div>
@@ -360,6 +356,105 @@ if (savedUser && savedUser.uid) {
             document.getElementById('walletNotifModal').style.display = 'none'; 
         };
 
+        // ✅ دوال فتح وإغلاق نوافذ الذهب والفوركس
+        window.openGoldDepositModal = function() {
+            if (!currentUserData) return alert('Please wait, loading...');
+            document.getElementById('goldAddressDisplay').textContent = ADMIN_WALLET_ADDRESS;
+            document.getElementById('goldDepAmount').value = '';
+            document.getElementById('goldDepHash').value = '';
+            document.getElementById('goldDepositModal').style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+        };
+        window.closeGoldDepositModal = function() {
+            document.getElementById('goldDepositModal').style.display = 'none';
+            document.body.style.overflow = 'auto';
+        };
+
+        window.openForexDepositModal = function() {
+            if (!currentUserData) return alert('Please wait, loading...');
+            document.getElementById('forexAddressDisplay').textContent = ADMIN_WALLET_ADDRESS;
+            document.getElementById('forexDepAmount').value = '';
+            document.getElementById('forexDepHash').value = '';
+            document.getElementById('forexDepositModal').style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+        };
+        window.closeForexDepositModal = function() {
+            document.getElementById('forexDepositModal').style.display = 'none';
+            document.body.style.overflow = 'auto';
+        };
+
+        // ✅ دوال إرسال طلبات الإيداع (الذهب والفوركس) مع الإشعارات
+        window.submitGoldDeposit = async function() {
+            const amount = parseFloat(document.getElementById('goldDepAmount').value);
+            const hash = document.getElementById('goldDepHash').value.trim();
+
+            if (!amount || !hash) return alert('Please fill all fields (Amount and TX Hash)');
+            if (!currentUserUID) return alert('Please login first');
+
+            try {
+                await addDoc(collection(db, 'gold_deposits'), {
+                    userId: currentUserUID,
+                    userName: currentUserData?.name || 'User',
+                    userEmail: currentUserData?.email || '',
+                    amount: amount,
+                    txHash: hash,
+                    status: 'pending',
+                    createdAt: serverTimestamp()
+                });
+                
+                // ✅ إرسال إشعار للمستخدم (لتشغيل الجرس والصوت)
+                await addDoc(collection(db, 'user_notifications'), {
+                    userId: currentUserUID,
+                    title: 'Gold Deposit Request',
+                    body: `Your deposit of $${amount} is pending admin approval.`,
+                    read: false,
+                    createdAt: serverTimestamp()
+                });
+
+                alert('✅ Gold Deposit request sent to admin successfully!');
+                closeGoldDepositModal();
+            } catch(e) { 
+                console.error("Firebase Error:", e); 
+                alert('❌ Error sending request: ' + e.message); 
+            }
+        };
+
+        window.submitForexDeposit = async function() {
+            const amount = parseFloat(document.getElementById('forexDepAmount').value);
+            const hash = document.getElementById('forexDepHash').value.trim();
+
+            if (!amount || !hash) return alert('Please fill all fields (Amount and TX Hash)');
+            if (!currentUserUID) return alert('Please login first');
+
+            try {
+                await addDoc(collection(db, 'forex_deposits'), {
+                    userId: currentUserUID,
+                    userName: currentUserData?.name || 'User',
+                    userEmail: currentUserData?.email || '',
+                    amount: amount,
+                    txHash: hash,
+                    status: 'pending',
+                    createdAt: serverTimestamp()
+                });
+                
+                // ✅ إرسال إشعار للمستخدم (لتشغيل الجرس والصوت)
+                await addDoc(collection(db, 'user_notifications'), {
+                    userId: currentUserUID,
+                    title: 'Forex Deposit Request',
+                    body: `Your deposit of $${amount} is pending admin approval.`,
+                    read: false,
+                    createdAt: serverTimestamp()
+                });
+
+                alert('✅ Forex Deposit request sent to admin successfully!');
+                closeForexDepositModal();
+            } catch(e) { 
+                console.error("Firebase Error:", e); 
+                alert('❌ Error sending request: ' + e.message); 
+            }
+        };
+
+        // باقي الدوال القديمة للإيداع والسحب العادي
         window.openDepositModal = function() { 
             document.getElementById('walletAddressDisplay').textContent = ADMIN_WALLET_ADDRESS;
             document.getElementById('depositModal').style.display = 'flex'; 
@@ -383,34 +478,34 @@ if (savedUser && savedUser.uid) {
         }
 
         window.submitDepositRequest = async function() {
-    const amount = parseFloat(document.getElementById('depAmount').value);
-    const hash = document.getElementById('depHash').value.trim();
-    
-    if (!amount || !hash) return alert('Please fill all fields (Amount and TX Hash)');
-    
-    if (!currentUserUID) return alert('Please login first');
+            const amount = parseFloat(document.getElementById('depAmount').value);
+            const hash = document.getElementById('depHash').value.trim();
+            
+            if (!amount || !hash) return alert('Please fill all fields (Amount and TX Hash)');
+            
+            if (!currentUserUID) return alert('Please login first');
 
-    const userName = currentUserData?.name || 'User';
+            const userName = currentUserData?.name || 'User';
 
-    try {
-        await addDoc(collection(db, 'trade_deposits'), {
-            userId: currentUserUID,
-            userName: userName,
-            userEmail: currentUserData?.email || '',
-            amount: amount,
-            txHash: hash,
-            status: 'pending',
-            createdAt: serverTimestamp()
-        });
-        
-        alert('✅ Deposit request sent successfully!');
-        closeDepositModal();
-        
-    } catch(e) { 
-        console.error("Firebase Error:", e); 
-        alert('❌ Error sending request: ' + e.message); 
-    }
-};
+            try {
+                await addDoc(collection(db, 'trade_deposits'), {
+                    userId: currentUserUID,
+                    userName: userName,
+                    userEmail: currentUserData?.email || '',
+                    amount: amount,
+                    txHash: hash,
+                    status: 'pending',
+                    createdAt: serverTimestamp()
+                });
+                
+                alert('✅ Deposit request sent successfully!');
+                closeDepositModal();
+                
+            } catch(e) { 
+                console.error("Firebase Error:", e); 
+                alert('❌ Error sending request: ' + e.message); 
+            }
+        };
 
         window.submitWithdrawRequest = async function() {
             const amount = parseFloat(document.getElementById('wdAmount').value);
@@ -551,6 +646,7 @@ if (savedUser && savedUser.uid) {
             transition: all 0.2s ease;
             position: relative;
             overflow: hidden;
+            cursor: pointer;
         }
 
         /* زر الذهب */
@@ -668,7 +764,6 @@ if (savedUser && savedUser.uid) {
 
     <div class="header">
         <div class="header-left">
-            <!-- ✅ تم إصلاح زر الرجوع ليعود مباشرة إلى index.html -->
             <a href="index.html" class="back-btn">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
             </a>
@@ -690,12 +785,9 @@ if (savedUser && savedUser.uid) {
             <div style="display: flex; justify-content: center; margin-bottom: 20px;">
     <div style="position: relative; width: 75px; height: 75px; display: flex; align-items: center; justify-content: center;">
         
-        <!-- الحلقة الملونة المتحركة (اللمعان) -->
         <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border-radius: 50%; background: conic-gradient(from 0deg, #FF0000, #FF7F00, #FFFF00, #00FF00, #0000FF, #4B0082, #8F00FF, #FF0000); animation: spinGlow 3s linear infinite; filter: blur(2px);"></div>
         
-        <!-- الدائرة السوداء الداخلية التي تحمل الصورة -->
         <div style="position: absolute; top: 4px; left: 4px; width: calc(100% - 8px); height: calc(100% - 8px); border-radius: 50%; background: #1a1a1a; overflow: hidden; z-index: 2; border: 2px solid #000;">
-            <!-- ضع رابط صورتك هنا -->
             <img src="https://i.ibb.co/gGk7zt4/Screenshot-20261128-191423-2.jpg" alt="Reward" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">
         </div>
         
@@ -709,8 +801,8 @@ if (savedUser && savedUser.uid) {
         <!-- ✅ أزرار المحافظ الجديدة (واحد أمام واحد) -->
         <div class="wallet-buttons-container">
             
-            <!-- زر الذهب (Gold) -->
-            <a href="wallet-gold.html" class="wallet-btn gold-btn">
+            <!-- زر الذهب (Gold) - تم تعديله ليفتح نافذة الإيداع -->
+            <a href="javascript:void(0)" onclick="openGoldDepositModal()" class="wallet-btn gold-btn">
                 <div class="icon-wrapper">
                     <i class="fa-solid fa-crown"></i>
                 </div>
@@ -722,8 +814,8 @@ if (savedUser && savedUser.uid) {
                 <i class="fa-solid fa-chevron-right arrow"></i>
             </a>
 
-            <!-- زر الفوركس (Forex) -->
-            <a href="wallet-forex.html" class="wallet-btn forex-btn">
+            <!-- زر الفوركس (Forex) - تم تعديله ليفتح نافذة الإيداع -->
+            <a href="javascript:void(0)" onclick="openForexDepositModal()" class="wallet-btn forex-btn">
                 <div class="icon-wrapper">
                     <i class="fa-solid fa-money-bill-transfer"></i>
                 </div>
@@ -755,14 +847,12 @@ if (savedUser && savedUser.uid) {
             <div class="card trade-card">
                 <div class="custom-live-radar" style="position: relative; display: flex; justify-content: center; align-items: center; height: 180px; margin-bottom: 15px; overflow: hidden; width: 100%;">
                     
-                    <!-- الموجات الدائرية المتحركة -->
                     <div class="radar-waves" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 120px; height: 120px; display: flex; justify-content: center; align-items: center; pointer-events: none; z-index: 1;">
                         <div class="wave" style="position: absolute; border: 2px solid #F5C518; border-radius: 50%; opacity: 0; animation: emitWave 3s infinite ease-out; animation-delay: 0s;"></div>
                         <div class="wave" style="position: absolute; border: 2px solid #F5C518; border-radius: 50%; opacity: 0; animation: emitWave 3s infinite ease-out; animation-delay: 1s;"></div>
                         <div class="wave" style="position: absolute; border: 2px solid #F5C518; border-radius: 50%; opacity: 0; animation: emitWave 3s infinite ease-out; animation-delay: 2s;"></div>
                     </div>
 
-                    <!-- الصورة الدائرية مع الخلفية الذهبية -->
                     <div style="position: relative; z-index: 10; width: 110px; height: 110px; border-radius: 50%; background: radial-gradient(circle, rgba(245,197,24,0.3) 0%, rgba(20,20,20,1) 70%); display: flex; justify-content: center; align-items: center; box-shadow: 0 0 20px rgba(245,197,24,0.6);">
                         <img src="https://i.ibb.co/0RCXPjTZ/file-000000001fc082118a2c507db9b5c732.png" alt="Satellite Dish" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%; clip-path: circle(50% at 50% 50%); filter: drop-shadow(0 0 10px rgba(245, 197, 24, 0.8));">
                     </div>
@@ -782,9 +872,7 @@ if (savedUser && savedUser.uid) {
         </div>
     </div>
 
-    <!-- Bottom Nav -->
     <div class="bottom-nav">
-        <!-- ✅ تم إصلاح زر Home ليعود مباشرة إلى index.html -->
         <a href="index.html" class="nav-item">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
             <span>Home</span>
@@ -799,7 +887,6 @@ if (savedUser && savedUser.uid) {
         </a>
     </div>
 
-    <!-- نافذة الإشعارات -->
     <div id="walletNotifModal" class="modal-overlay">
         <div class="modal-box">
             <button onclick="closeNotifModal()" style="position: absolute; top: 15px; right: 15px; background: rgba(245,197,24,0.15); border: 1px solid rgba(245,197,24,0.5); border-radius: 50%; width: 35px; height: 35px; display: flex; align-items: center; justify-content: center; color: #F5C518; font-size: 16px; font-weight: bold; cursor: pointer; z-index: 10;">✕</button>
@@ -809,7 +896,6 @@ if (savedUser && savedUser.uid) {
         </div>
     </div>
 
-    <!-- نافذة الإيداع -->
     <div id="depositModal" class="modal-overlay">
         <div class="modal-box">
             <h3>Deposit Funds</h3>
@@ -825,7 +911,6 @@ if (savedUser && savedUser.uid) {
         </div>
     </div>
 
-    <!-- نافذة السحب -->
     <div id="withdrawModal" class="modal-overlay">
         <div class="modal-box">
             <h3>Withdraw Funds</h3>
@@ -836,7 +921,6 @@ if (savedUser && savedUser.uid) {
         </div>
     </div>
 
-    <!-- ✅ نافذة طلب صفقة جديدة -->
     <div id="tradeRequestModal" class="modal-overlay">
         <div class="modal-box">
             <h3>🚀 Request New Trade</h3>
@@ -873,6 +957,50 @@ if (savedUser && savedUser.uid) {
         z-index: -1;
         pointer-events: none;
     }
+    
+    /* ✅ إضافة حركة الدوران الخاصة بالصورة اللامعة */
+    @keyframes spinGlow {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+    }
+
+    /* ✅ تنسيقات نوافذ الإيداع الجديدة (الذهب والفوركس) */
+    #goldDepositModal, #forexDepositModal {
+        /* نستخدم نفس تنسيقات modal-overlay الموجودة */
+    }
 </style>
+
+<!-- ✅ نافذة إيداع الذهب الجديدة -->
+<div id="goldDepositModal" class="modal-overlay">
+    <div class="modal-box">
+        <h3>🥇 Gold Wallet Deposit</h3>
+        <div style="background: rgba(245,197,24,0.1); padding: 15px; border-radius: 10px; margin-bottom: 20px; border: 1px solid var(--gold);">
+            <p style="color: var(--gold); font-size: 12px; font-weight: 700; margin-bottom: 8px; text-align: center;">Network: BNB Smart Chain (BEP20)</p>
+            <div id="goldAddressDisplay" class="wallet-address-box">0x...</div>
+            <button class="copy-btn" onclick="copyAddress()">📋 Copy Address</button>
+        </div>
+        <div class="input-group"><label>Amount (USDT)</label><input type="number" id="goldDepAmount" placeholder="e.g., 5.00"></div>
+        <div class="input-group"><label>TX Hash</label><input type="text" id="goldDepHash" placeholder="Paste transaction hash"></div>
+        <button class="btn-block success" onclick="submitGoldDeposit()" style="margin-bottom:8px; background: var(--gold); color:#000; padding:14px; border-radius:10px; width:100%; border:none; font-weight:900;">Submit Gold Deposit</button>
+        <button class="btn-block outline" onclick="closeGoldDepositModal()" style="width:100%; padding:14px; border-radius:10px; border:1px solid #444; background:transparent; color:#fff;">Cancel</button>
+    </div>
+</div>
+
+<!-- ✅ نافذة إيداع الفوركس الجديدة -->
+<div id="forexDepositModal" class="modal-overlay">
+    <div class="modal-box">
+        <h3>💱 Forex Wallet Deposit</h3>
+        <div style="background: rgba(0,191,255,0.1); padding: 15px; border-radius: 10px; margin-bottom: 20px; border: 1px solid #00BFFF;">
+            <p style="color: #00BFFF; font-size: 12px; font-weight: 700; margin-bottom: 8px; text-align: center;">Network: BNB Smart Chain (BEP20)</p>
+            <div id="forexAddressDisplay" class="wallet-address-box" style="border-color: #00BFFF; color: #00BFFF;">0x...</div>
+            <button class="copy-btn" onclick="copyAddress()" style="background: #00BFFF; color: #000;">📋 Copy Address</button>
+        </div>
+        <div class="input-group"><label>Amount (USDT)</label><input type="number" id="forexDepAmount" placeholder="e.g., 5.00"></div>
+        <div class="input-group"><label>TX Hash</label><input type="text" id="forexDepHash" placeholder="Paste transaction hash"></div>
+        <button class="btn-block success" onclick="submitForexDeposit()" style="margin-bottom:8px; background: #00BFFF; color:#000; padding:14px; border-radius:10px; width:100%; border:none; font-weight:900;">Submit Forex Deposit</button>
+        <button class="btn-block outline" onclick="closeForexDepositModal()" style="width:100%; padding:14px; border-radius:10px; border:1px solid #444; background:transparent; color:#fff;">Cancel</button>
+    </div>
+</div>
+
 </body>
 </html>

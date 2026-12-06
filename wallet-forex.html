@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
 <head>
@@ -10,7 +9,7 @@
     
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js";
-        import { getFirestore, doc, getDoc, onSnapshot, collection, query, addDoc, serverTimestamp, where, getDocs, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
+        import { getFirestore, doc, onSnapshot, collection, query, addDoc, serverTimestamp, where, getDocs, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
         import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js";
 
         const firebaseConfig = {
@@ -82,26 +81,15 @@
             document.addEventListener(event, unlockAudio);
         });
 
-        // التحقق من تسجيل الدخول باستخدام Firebase Authentication
-        onAuthStateChanged(window.firebaseAuth, (user) => {
-            if (user) {
-                currentUserUID = user.uid;
-                console.log("Authenticated user:", user.uid);
-                loadWalletData();
-                setupNotifications();
-            } else {
-                currentUserUID = null;
-                currentUserData = null;
-                firebaseNotifs = [];
+        let isAuthCheckDone = false;
 
-                if (unsubNotif) {
-                    unsubNotif();
-                    unsubNotif = null;
-                }
-
-                console.log("No authenticated Firebase user");
-            }
-        });
+        const savedUser = JSON.parse(localStorage.getItem('tradelix_user') || '{}');
+        if (savedUser && savedUser.uid) {
+            currentUserUID = savedUser.uid;
+            isAuthCheckDone = true;
+            loadWalletData();
+            setupNotifications();
+        }
 
 
         function loadWalletData() {
@@ -127,7 +115,7 @@
                     }
 
                     if (tradesList.length === 0) {
-                        // إعادة البطاقة الافتراضية فوراً إذا لم توجد صفقات
+                        // ✅ إعادة البطاقة الافتراضية فوراً إذا لم توجد صفقات
                         tradesContainer.innerHTML = `
                             <div class="card trade-card">
                                 <div class="custom-live-radar" style="position: relative; display: flex; justify-content: center; align-items: flex-end; height: 180px; margin-bottom: 15px; overflow: hidden; width: 100%;">
@@ -390,49 +378,33 @@
             navigator.clipboard.writeText(ADMIN_WALLET_ADDRESS).then(() => alert('✅ Address copied!')).catch(() => alert('❌ Failed to copy'));
         }
 
-        // تم إصلاح إرسال طلب الإيداع باستخدام جلسة Firebase الحقيقية
         window.submitDepositRequest = async function() {
-            const amount = Number(document.getElementById('depAmount').value);
+            const amount = parseFloat(document.getElementById('depAmount').value);
             const hash = document.getElementById('depHash').value.trim();
-            const authUser = window.firebaseAuth.currentUser;
+            
+            if (!amount || !hash) return alert('Please fill all fields (Amount and TX Hash)');
+            
+            if (!currentUserUID) return alert('Please login first');
 
-            if (!authUser) return alert('❌ Please login again');
-
-            if (!Number.isFinite(amount) || amount <= 0) {
-                return alert('❌ Enter a valid deposit amount');
-            }
-
-            if (!hash) {
-                return alert('❌ Enter the transaction hash');
-            }
+            const userName = currentUserData?.name || 'User';
 
             try {
-                const userSnap = await getDoc(
-                    doc(db, 'tradelix_users', authUser.uid)
-                );
-
-                const profile = userSnap.exists() ? userSnap.data() : {};
-
                 await addDoc(collection(db, 'forex_deposits'), {
-                    userId: authUser.uid,
-                    userName: profile.name || authUser.displayName || 'User',
-                    userEmail: authUser.email || '',
+                    userId: currentUserUID,
+                    userName: userName,
+                    userEmail: currentUserData?.email || '',
                     amount: amount,
                     txHash: hash,
                     status: 'pending',
                     createdAt: serverTimestamp()
                 });
-
+                
                 alert('✅ Deposit request sent successfully!');
-
-                document.getElementById('depAmount').value = '';
-                document.getElementById('depHash').value = '';
-
                 closeDepositModal();
-
-            } catch(e) {
-                console.error("Firebase Deposit Error:", e);
-                alert('❌ Error sending request: ' + e.message);
+                
+            } catch(e) { 
+                console.error("Firebase Error:", e); 
+                alert('❌ Error sending request: ' + e.message); 
             }
         };
 
@@ -572,7 +544,7 @@
             100% { background-position: 0% 50%; }
         }
 
-        /* كود الأمواج (الرادار) */
+        /* ✅ كود الأمواج (الرادار) */
         @keyframes emitWave {
             0% {
                 width: 10px;
@@ -615,7 +587,7 @@
     </div>
 
     <div class="container">
-        <!-- الصورة والاسم بجانب بعضهما -->
+        <!-- ✅ الصورة والاسم بجانب بعضهما -->
         <div style="display: flex; align-items: center; justify-content: center; gap: 15px; margin-bottom: 20px; text-align: center;">
             <div style="width: 100px; height: 100px; border-radius: 50%; overflow: hidden; border: 2px solid #F5C518; box-shadow: 0 0 15px rgba(245, 197, 24, 0.5); flex-shrink: 0;">
                 <img src="https://i.ibb.co/Fqq8L0XV/file-000000001d888211a27385fe61eabe87-2.jpg" alt="Forex" style="width: 100%; height: 100%; object-fit: cover;">
@@ -652,7 +624,7 @@
             </div>
             
             <div id="activeTradesContainer">
-                <!-- البطاقة الافتراضية -->
+                <!-- ✅ البطاقة الافتراضية توضع هنا لتظهر فوراً قبل الجلب -->
                 <div class="card trade-card">
                     <div class="custom-live-radar" style="position: relative; display: flex; justify-content: center; align-items: flex-end; height: 180px; margin-bottom: 15px; overflow: hidden; width: 100%;">
                         <div class="radar-waves" style="position: absolute; bottom: 60px; left: 50%; transform: translateX(-50%); width: 120px; height: 120px; display: flex; justify-content: center; align-items: center; pointer-events: none; z-index: 1;">
@@ -765,7 +737,7 @@
         pointer-events: none;
     }
     
-    /* إضافة حركة الدوران الخاصة بالصورة اللامعة */
+    /* ✅ إضافة حركة الدوران الخاصة بالصورة اللامعة */
     @keyframes spinGlow {
         from { transform: rotate(0deg); }
         to { transform: rotate(360deg); }
@@ -773,4 +745,3 @@
 </style>
 </body>
 </html>
- 

@@ -356,105 +356,6 @@
             document.getElementById('walletNotifModal').style.display = 'none'; 
         };
 
-        // ✅ دوال فتح وإغلاق نوافذ الذهب والفوركس
-        window.openGoldDepositModal = function() {
-            if (!currentUserData) return alert('Please wait, loading...');
-            document.getElementById('goldAddressDisplay').textContent = ADMIN_WALLET_ADDRESS;
-            document.getElementById('goldDepAmount').value = '';
-            document.getElementById('goldDepHash').value = '';
-            document.getElementById('goldDepositModal').style.display = 'flex';
-            document.body.style.overflow = 'hidden';
-        };
-        window.closeGoldDepositModal = function() {
-            document.getElementById('goldDepositModal').style.display = 'none';
-            document.body.style.overflow = 'auto';
-        };
-
-        window.openForexDepositModal = function() {
-            if (!currentUserData) return alert('Please wait, loading...');
-            document.getElementById('forexAddressDisplay').textContent = ADMIN_WALLET_ADDRESS;
-            document.getElementById('forexDepAmount').value = '';
-            document.getElementById('forexDepHash').value = '';
-            document.getElementById('forexDepositModal').style.display = 'flex';
-            document.body.style.overflow = 'hidden';
-        };
-        window.closeForexDepositModal = function() {
-            document.getElementById('forexDepositModal').style.display = 'none';
-            document.body.style.overflow = 'auto';
-        };
-
-        // ✅ دوال إرسال طلبات الإيداع (الذهب والفوركس) مع الإشعارات
-        window.submitGoldDeposit = async function() {
-            const amount = parseFloat(document.getElementById('goldDepAmount').value);
-            const hash = document.getElementById('goldDepHash').value.trim();
-
-            if (!amount || !hash) return alert('Please fill all fields (Amount and TX Hash)');
-            if (!currentUserUID) return alert('Please login first');
-
-            try {
-                await addDoc(collection(db, 'gold_deposits'), {
-                    userId: currentUserUID,
-                    userName: currentUserData?.name || 'User',
-                    userEmail: currentUserData?.email || '',
-                    amount: amount,
-                    txHash: hash,
-                    status: 'pending',
-                    createdAt: serverTimestamp()
-                });
-                
-                // ✅ إرسال إشعار للمستخدم (لتشغيل الجرس والصوت)
-                await addDoc(collection(db, 'user_notifications'), {
-                    userId: currentUserUID,
-                    title: 'Gold Deposit Request',
-                    body: `Your deposit of $${amount} is pending admin approval.`,
-                    read: false,
-                    createdAt: serverTimestamp()
-                });
-
-                alert('✅ Gold Deposit request sent to admin successfully!');
-                closeGoldDepositModal();
-            } catch(e) { 
-                console.error("Firebase Error:", e); 
-                alert('❌ Error sending request: ' + e.message); 
-            }
-        };
-
-        window.submitForexDeposit = async function() {
-            const amount = parseFloat(document.getElementById('forexDepAmount').value);
-            const hash = document.getElementById('forexDepHash').value.trim();
-
-            if (!amount || !hash) return alert('Please fill all fields (Amount and TX Hash)');
-            if (!currentUserUID) return alert('Please login first');
-
-            try {
-                await addDoc(collection(db, 'forex_deposits'), {
-                    userId: currentUserUID,
-                    userName: currentUserData?.name || 'User',
-                    userEmail: currentUserData?.email || '',
-                    amount: amount,
-                    txHash: hash,
-                    status: 'pending',
-                    createdAt: serverTimestamp()
-                });
-                
-                // ✅ إرسال إشعار للمستخدم (لتشغيل الجرس والصوت)
-                await addDoc(collection(db, 'user_notifications'), {
-                    userId: currentUserUID,
-                    title: 'Forex Deposit Request',
-                    body: `Your deposit of $${amount} is pending admin approval.`,
-                    read: false,
-                    createdAt: serverTimestamp()
-                });
-
-                alert('✅ Forex Deposit request sent to admin successfully!');
-                closeForexDepositModal();
-            } catch(e) { 
-                console.error("Firebase Error:", e); 
-                alert('❌ Error sending request: ' + e.message); 
-            }
-        };
-
-        // باقي الدوال القديمة للإيداع والسحب العادي
         window.openDepositModal = function() { 
             document.getElementById('walletAddressDisplay').textContent = ADMIN_WALLET_ADDRESS;
             document.getElementById('depositModal').style.display = 'flex'; 
@@ -646,7 +547,6 @@
             transition: all 0.2s ease;
             position: relative;
             overflow: hidden;
-            cursor: pointer;
         }
 
         /* زر الذهب */
@@ -801,8 +701,8 @@
         <!-- ✅ أزرار المحافظ الجديدة (واحد أمام واحد) -->
         <div class="wallet-buttons-container">
             
-            <!-- زر الذهب (Gold) - تم تعديله ليفتح نافذة الإيداع -->
-            <a href="javascript:void(0)" onclick="openGoldDepositModal()" class="wallet-btn gold-btn">
+            <!-- زر الذهب (Gold) -->
+            <a href="wallet-gold.html" class="wallet-btn gold-btn">
                 <div class="icon-wrapper">
                     <i class="fa-solid fa-crown"></i>
                 </div>
@@ -814,8 +714,8 @@
                 <i class="fa-solid fa-chevron-right arrow"></i>
             </a>
 
-            <!-- زر الفوركس (Forex) - تم تعديله ليفتح نافذة الإيداع -->
-            <a href="javascript:void(0)" onclick="openForexDepositModal()" class="wallet-btn forex-btn">
+            <!-- زر الفوركس (Forex) -->
+            <a href="wallet-forex.html" class="wallet-btn forex-btn">
                 <div class="icon-wrapper">
                     <i class="fa-solid fa-money-bill-transfer"></i>
                 </div>
@@ -963,44 +863,6 @@
         from { transform: rotate(0deg); }
         to { transform: rotate(360deg); }
     }
-
-    /* ✅ تنسيقات نوافذ الإيداع الجديدة (الذهب والفوركس) */
-    #goldDepositModal, #forexDepositModal {
-        /* نستخدم نفس تنسيقات modal-overlay الموجودة */
-    }
 </style>
-
-<!-- ✅ نافذة إيداع الذهب الجديدة -->
-<div id="goldDepositModal" class="modal-overlay">
-    <div class="modal-box">
-        <h3>🥇 Gold Wallet Deposit</h3>
-        <div style="background: rgba(245,197,24,0.1); padding: 15px; border-radius: 10px; margin-bottom: 20px; border: 1px solid var(--gold);">
-            <p style="color: var(--gold); font-size: 12px; font-weight: 700; margin-bottom: 8px; text-align: center;">Network: BNB Smart Chain (BEP20)</p>
-            <div id="goldAddressDisplay" class="wallet-address-box">0x...</div>
-            <button class="copy-btn" onclick="copyAddress()">📋 Copy Address</button>
-        </div>
-        <div class="input-group"><label>Amount (USDT)</label><input type="number" id="goldDepAmount" placeholder="e.g., 5.00"></div>
-        <div class="input-group"><label>TX Hash</label><input type="text" id="goldDepHash" placeholder="Paste transaction hash"></div>
-        <button class="btn-block success" onclick="submitGoldDeposit()" style="margin-bottom:8px; background: var(--gold); color:#000; padding:14px; border-radius:10px; width:100%; border:none; font-weight:900;">Submit Gold Deposit</button>
-        <button class="btn-block outline" onclick="closeGoldDepositModal()" style="width:100%; padding:14px; border-radius:10px; border:1px solid #444; background:transparent; color:#fff;">Cancel</button>
-    </div>
-</div>
-
-<!-- ✅ نافذة إيداع الفوركس الجديدة -->
-<div id="forexDepositModal" class="modal-overlay">
-    <div class="modal-box">
-        <h3>💱 Forex Wallet Deposit</h3>
-        <div style="background: rgba(0,191,255,0.1); padding: 15px; border-radius: 10px; margin-bottom: 20px; border: 1px solid #00BFFF;">
-            <p style="color: #00BFFF; font-size: 12px; font-weight: 700; margin-bottom: 8px; text-align: center;">Network: BNB Smart Chain (BEP20)</p>
-            <div id="forexAddressDisplay" class="wallet-address-box" style="border-color: #00BFFF; color: #00BFFF;">0x...</div>
-            <button class="copy-btn" onclick="copyAddress()" style="background: #00BFFF; color: #000;">📋 Copy Address</button>
-        </div>
-        <div class="input-group"><label>Amount (USDT)</label><input type="number" id="forexDepAmount" placeholder="e.g., 5.00"></div>
-        <div class="input-group"><label>TX Hash</label><input type="text" id="forexDepHash" placeholder="Paste transaction hash"></div>
-        <button class="btn-block success" onclick="submitForexDeposit()" style="margin-bottom:8px; background: #00BFFF; color:#000; padding:14px; border-radius:10px; width:100%; border:none; font-weight:900;">Submit Forex Deposit</button>
-        <button class="btn-block outline" onclick="closeForexDepositModal()" style="width:100%; padding:14px; border-radius:10px; border:1px solid #444; background:transparent; color:#fff;">Cancel</button>
-    </div>
-</div>
-
 </body>
 </html>

@@ -12,7 +12,25 @@
         :root { --bg-main: #000000; --bg-card: #141414; --bg-hover: #1E1E1E; --gold: #F5C518; --gold-dark: #E5B000; --green: #00D084; --red: #FF4757; --text-main: #FFFFFF; --text-muted: #999999; --border: #1F1F1F; --btn-gold: #F5C518; }
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Tajawal', sans-serif; -webkit-tap-highlight-color: transparent; }
         body { background-color: var(--bg-main); color: var(--text-main); min-height: 100vh; overflow-x: hidden; }
-        
+        /* إخفاء كل محتوى الصفحة وإظهار رسالة الصيانة */
+body > *:not(#maintenance-overlay) {
+    display: none !important;
+}
+#maintenance-overlay {
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: #000000;
+    color: #F5C518;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    font-family: 'Tajawal', sans-serif;
+    z-index: 999999;
+}
+#maintenance-overlay h1 { font-size: 30px; margin-bottom: 10px; }
+#maintenance-overlay p { color: #fff; font-size: 16px; }
         .rainbow-divider {
             height: 2px;
             width: 95%;
